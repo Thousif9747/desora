@@ -79,3 +79,5 @@ gateway integration. Production contact details, tax and product information,
 merchant credentials and hosting details must be supplied before launch.
 
 WhatsApp orders use +91 9986835474, configured through VITE_WHATSAPP_NUMBER in frontend/.env.local. Customers review their product and delivery details before opening WhatsApp from the cart.
+
+Customer sign-in is removed from storefront navigation. Guest customers prepare product orders and delivery details in WhatsApp. Admin authentication remains at /login. Existing customer account URLs redirect to the cart or contact page.

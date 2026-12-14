@@ -42,7 +42,7 @@ export default function WholesaleDashboard() {
   return <section className="store-section page-section">
     <h1>Wholesale Account</h1>
     {error && <p role="alert" className="store-error">{error}</p>}
-    {!user ? <Link className="store-button" to="/account">Sign in</Link> :
+    {!user ? <a className="store-button" href="https://wa.me/919986835474?text=Hello%20Desora%20Spices%2C%20I%20would%20like%20to%20enquire%20about%20wholesale%20pricing%20and%20bulk%20orders." target="_blank" rel="noopener noreferrer">Request wholesale pricing on WhatsApp</a> :
       partner === undefined ? <p>Loading wholesale account…</p> :
       partner?.status !== 'approved' ? <Link className="store-button" to="/wholesale">View retailer application</Link> :
       <div className="store-form">

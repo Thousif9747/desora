@@ -1,10 +1,9 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { StoreLayout, Home, Shop, Product, Cart, Checkout } from './pages/store/Store'
-import { Account, Orders, ContentPage } from './pages/store/Account'
+import { ContentPage } from './pages/store/Account'
 import Wholesale from './pages/store/Wholesale'
 import WholesaleDashboard from './pages/store/WholesaleDashboard'
-import Addresses from './pages/store/Addresses'
 import AdminLogin from './pages/AdminLogin'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
@@ -67,10 +66,10 @@ export default function App() {
           <Route path="wishlist" element={<Shop wishlist />} />
           <Route path="cart" element={<Cart />} />
           <Route path="checkout" element={<Checkout />} />
-          <Route path="account" element={<Account />} />
-          <Route path="account/addresses" element={<Addresses />} />
-          <Route path="orders" element={<Orders />} />
-          <Route path="orders/:id" element={<Orders />} />
+          <Route path="account" element={<Navigate to="/cart" replace />} />
+          <Route path="account/addresses" element={<Navigate to="/cart" replace />} />
+          <Route path="orders" element={<Navigate to="/contact" replace />} />
+          <Route path="orders/:id" element={<Navigate to="/contact" replace />} />
           <Route path="wholesale" element={<Wholesale />} />
           <Route path="wholesale/dashboard" element={<WholesaleDashboard />} />
           <Route path="recipes" element={<ContentPage page="recipes" />} />

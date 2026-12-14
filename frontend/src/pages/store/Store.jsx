@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useOutletContext, useParams, useSearchParams, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChevronLeft, ChevronRight, Heart, Pause, Play, Sparkles, House, Grid2X2, Menu, PackageCheck, Search, ShoppingBag, Store, Truck, User, X } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Heart, Pause, Play, Sparkles, House, Grid2X2, Menu, PackageCheck, Search, ShoppingBag, Store, Truck, MessageCircle, X } from 'lucide-react'
 import { extractList, get, post } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import SpiceStories from './SpiceStories'
@@ -122,7 +122,6 @@ export function StoreLayout() {
       <nav className={menu ? 'is-open' : ''} aria-label="Store navigation">{nav.map(([label, path]) => <Link onClick={() => setMenu(false)} key={path} to={path}>{label}</Link>)}</nav>
       <div className="store-actions">
         <Link className="icon-button" to="/shop?search=1" aria-label="Search"><Search /></Link>
-        <Link className="icon-button desktop-action" to="/account" aria-label="Account"><User /></Link>
         <Link className="icon-button desktop-action" to="/wishlist" aria-label="Wishlist"><Heart /></Link>
         <button className="icon-button bag" onClick={() => setDrawer(true)} aria-label={`Cart, ${count} items`}><ShoppingBag />{count > 0 && <sup>{count}</sup>}</button>
       </div>
@@ -132,8 +131,8 @@ export function StoreLayout() {
       <div className="footer-main">
         <div className="footer-brand"><Link to="/" className="footer-wordmark"><img src="/icons/desora.jpg" alt="" /><strong>Desora Spices</strong></Link><p className="footer-tagline">Real spices. Real flavours.</p><p>For everyday meals, memorable gatherings and the businesses that bring them together.</p><a className="footer-whatsapp" href="https://wa.me/919986835474" target="_blank" rel="noopener noreferrer">Chat on WhatsApp <ArrowRight size={16} /></a><a className="footer-phone" href="tel:+919986835474">+91 99868 35474</a></div>
         <nav aria-label="Footer shopping"><h2>Find your flavour</h2><Link to="/shop">All spices</Link><Link to="/shop?category=Everyday%20Spices">Everyday spices</Link><Link to="/shop?category=Traditional%20Masalas">Traditional masalas</Link><Link to="/shop?category=Chicken%20Masalas">Chicken masalas</Link><Link to="/shop?category=Fish%20Masalas">Fish masalas</Link><Link to="/recipes">Recipes</Link></nav>
-        <nav aria-label="Footer business"><h2>For your business</h2><Link to="/wholesale">Become a retail partner</Link><Link to="/wholesale/dashboard">Wholesale account</Link><Link to="/wholesale/dashboard">Bulk orders & quotations</Link><Link to="/wholesale">Application status</Link></nav>
-        <nav aria-label="Footer support"><h2>Here to help</h2><Link to="/account">My account</Link><Link to="/orders">My orders</Link><Link to="/account/addresses">Saved addresses</Link><Link to="/wishlist">Wishlist</Link><Link to="/our-story">Our story</Link><Link to="/contact">Contact us</Link></nav>
+        <nav aria-label="Footer business"><h2>For your business</h2><Link to="/wholesale">Become a retail partner</Link><Link to="/wholesale">Bulk orders & quotations</Link><a href="https://wa.me/919986835474" target="_blank" rel="noopener noreferrer">Speak to Desora</a></nav>
+        <nav aria-label="Footer support"><h2>Here to help</h2><Link to="/cart">Your cart</Link><a href="https://wa.me/919986835474" target="_blank" rel="noopener noreferrer">Order support on WhatsApp</a><Link to="/wishlist">Wishlist</Link><Link to="/our-story">Our story</Link><Link to="/contact">Contact us</Link></nav>
       </div>
       <div className="footer-bottom"><span>© {new Date().getFullYear()} Desora Spices</span><div><Link to="/terms">Terms of service</Link><Link to="/admin">Admin</Link><a href="#root">Back to top ↑</a></div></div>
     </footer>
@@ -142,7 +141,7 @@ export function StoreLayout() {
       <NavLink to="/shop"><Grid2X2 size={21} aria-hidden="true" /><span>Shop</span></NavLink>
       <NavLink to="/wholesale"><Store size={21} aria-hidden="true" /><span>Wholesale</span></NavLink>
       <NavLink to="/cart" aria-label={'Cart, ' + count + ' items'}><span className="bottom-cart-icon"><ShoppingBag size={21} aria-hidden="true" />{count > 0 && <sup>{count > 99 ? '99+' : count}</sup>}</span><span>Cart</span></NavLink>
-      <NavLink to="/account"><User size={21} aria-hidden="true" /><span>Account</span></NavLink>
+      <NavLink to="/contact"><MessageCircle size={21} aria-hidden="true" /><span>Contact</span></NavLink>
     </nav>
     {drawer && <div className="cart-overlay"><button className="cart-backdrop" aria-label="Close cart" onClick={() => setDrawer(false)} /><aside className="cart-panel" role="dialog" aria-modal="true" aria-label="Shopping cart">
       <div className="store-row"><h2>Your cart ({count})</h2><button className="icon-button" onClick={() => setDrawer(false)} aria-label="Close cart"><X /></button></div>
@@ -417,7 +416,7 @@ export function Checkout() {
   }
   return <section className="store-section narrow"><h1>Checkout</h1>
     {order ? <div role="status"><h2>Order placed</h2><p>{order.order_number} · {money(order.total_amount)}</p><Link className="store-button" to="/orders">View orders</Link></div>
-      : loading ? <p>Loading account…</p> : !user ? <><p>Sign in to place your order.</p><Link className="store-button" to="/account?next=checkout">Sign in</Link></>
+      : loading ? <p>Loading account…</p> : !user ? <><p>Review your cart and send your order details through WhatsApp.</p><CartContents {...context} /><WhatsAppOrder lines={context.lines} total={context.total} priceOf={unitPrice} /></>
       : !context.lines.length ? <><p>Add a spice to your cart to continue.</p><Link to="/shop">Shop spices</Link></>
       : review ? <div className="store-form">
         <h2>Review your order</h2>

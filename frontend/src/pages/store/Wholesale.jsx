@@ -34,7 +34,7 @@ export default function Wholesale() {
   return <section className="store-section narrow"><h1>Become a Retail Partner</h1>
     <p className="mb-5">Apply for Desora wholesale pricing for your grocery store, restaurant or distribution business.</p>
     {error && <p role="alert" className="store-error">{error}</p>}
-    {loading ? <p>Loading…</p> : !user ? <Link to="/account" className="store-button">Sign in or create an account</Link> :
+    {loading ? <p>Loading…</p> : !user ? <a href="https://wa.me/919986835474?text=Hello%20Desora%20Spices%2C%20I%20would%20like%20to%20enquire%20about%20wholesale%20pricing%20and%20bulk%20orders." className="store-button" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a> :
       application ? <div role="status"><h2>{statuses[application.status]}</h2><p>{application.business_name}</p>{application.status === 'approved' && <Link to="/wholesale/dashboard" className="store-button">Open wholesale account</Link>}</div> :
       application === undefined ? !error && <p>Loading application…</p> :
       <form className="store-form" onSubmit={submit}>

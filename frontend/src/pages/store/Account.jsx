@@ -98,7 +98,7 @@ export function ContentPage({ page }) {
   const heading = { story:'Our Story', recipes:'Recipes', contact:'Contact', terms:'Terms of Service' }[page]
   return <section className="store-section narrow"><h1>{heading}</h1>
     {page === 'story' && <p>Desora Spices brings everyday Indian spice powders and traditional masala blends to home kitchens and retail partners.</p>}
-    {page === 'contact' && <><p>View order updates in your account or send a retail partnership application.</p><p><Link to="/orders">My orders</Link> · <Link to="/wholesale">Retail partnerships</Link></p></>}
+    {page === 'contact' && <><p>Contact Desora for product enquiries, order updates and wholesale requirements.</p><p><a className="store-button" href="https://wa.me/919986835474" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></p><p><a href="tel:+919986835474">+91 99868 35474</a></p></>}
     {page === 'terms' && <p>Use accurate account and delivery details. Review each product, quantity and delivery PIN before placing your order. Availability is confirmed when the order is accepted.</p>}
   </section>
 }
