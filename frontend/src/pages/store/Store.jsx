@@ -7,6 +7,7 @@ import SpiceStories from './SpiceStories'
 import FlavourShelf from './FlavourShelf'
 import HomeFeatures from './HomeFeatures'
 import WhatsAppOrder from './WhatsAppOrder'
+import staticCatalog from '../../data/staticCatalog'
 import './store.css'
 
 const collection = [
@@ -65,6 +66,11 @@ export function StoreLayout() {
   const [menu, setMenu] = useState(false)
   const { user } = useAuth()
   useEffect(() => {
+    if (import.meta.env.VITE_STOREFRONT_MODE === 'static') {
+      setProducts(staticCatalog)
+      setCatalogState('ready')
+      return
+    }
     let active = true
     get('/catalog/products/', { all: 1 }).then(result => {
       if (!active) return
@@ -134,7 +140,7 @@ export function StoreLayout() {
         <nav aria-label="Footer business"><h2>For your business</h2><Link to="/wholesale">Become a retail partner</Link><Link to="/wholesale">Bulk orders & quotations</Link><a href="https://wa.me/919986835474" target="_blank" rel="noopener noreferrer">Speak to Desora</a></nav>
         <nav aria-label="Footer support"><h2>Here to help</h2><Link to="/cart">Your cart</Link><a href="https://wa.me/919986835474" target="_blank" rel="noopener noreferrer">Order support on WhatsApp</a><Link to="/wishlist">Wishlist</Link><Link to="/our-story">Our story</Link><Link to="/contact">Contact us</Link></nav>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} Desora Spices</span><div><Link to="/terms">Terms of service</Link><Link to="/admin">Admin</Link><a href="#root">Back to top ↑</a></div></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} Desora Spices</span><div><Link to="/terms">Terms of service</Link>{import.meta.env.VITE_STOREFRONT_MODE !== "static" && <Link to="/admin">Admin</Link>}<a href="#root">Back to top ↑</a></div></div>
     </footer>
     <nav className="store-bottom" aria-label="Mobile shopping">
       <NavLink to="/" end><House size={21} aria-hidden="true" /><span>Home</span></NavLink>
@@ -252,7 +258,7 @@ export function Home() {
       </div>
       <FlavourCarousel />
     </div></section>
-    <div className="benefits"><span><PackageCheck /> Carefully packed</span><span><Store /> Retail and wholesale</span><span><Truck /> PIN code delivery check</span></div>
+    <div className="benefits"><span><PackageCheck /> Carefully packed</span><span><Store /> Retail and wholesale</span><span><Truck /> {import.meta.env.VITE_STOREFRONT_MODE === 'static' ? 'Confirm delivery on WhatsApp' : 'PIN code delivery check'}</span></div>
     <section className="store-section"><h2>Shop by Flavour</h2><div className="flavour-grid">{[0, 3, 4, 5].map(index => <Link to={'/shop?category=' + encodeURIComponent(collection[index].category_name)} key={index}><Pack product={collection[index]} /><strong>{collection[index].category_name}</strong></Link>)}</div></section>
     <section className="store-section"><div className="store-row"><h2>{catalog.length ? 'Featured Spices' : 'Explore Our Spices'}</h2><Link to="/shop">View all <ArrowRight size={15} /></Link></div><div className="spice-grid">{spices.map(product => <Card key={product.slug} product={product} />)}</div></section>
     {banners.length > 0 && <section className="store-section store-promotions" aria-label="Desora promotions">{banners.filter(banner => banner.image_url).map(banner => {
@@ -280,6 +286,7 @@ export function Shop({ wishlist = false }) {
   if (params.get('sort') === 'name') visible.sort((a,b) => a.name.localeCompare(b.name))
   return <section className="store-section page-section">
     <h1>{wishlist ? 'Your Wishlist' : 'Shop All Products'}</h1>
+    {import.meta.env.VITE_STOREFRONT_MODE === 'static' && <p>Indicative prices. Confirm current prices, availability and delivery with Desora on WhatsApp.</p>}
     {!wishlist && <div className="shop-controls">
       <label><Search size={18} /><input type="search" aria-label="Search spices" placeholder="Search spices" autoFocus={params.has('search')} value={query} onChange={event => setParams(previous => { if(event.target.value) previous.set("q",event.target.value); else previous.delete("q"); return previous }, {replace:true})} /></label>
       <select aria-label="Category" value={category} onChange={event => setParams(previous => { previous.set('category', event.target.value); return previous })}><option value="">All flavours</option>{categories.map(name => <option key={name}>{name}</option>)}</select>

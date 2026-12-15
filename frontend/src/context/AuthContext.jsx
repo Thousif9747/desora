@@ -52,6 +52,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   useEffect(() => {
+    if (import.meta.env.VITE_STOREFRONT_MODE === 'static') { setLoading(false); return }
     const t = localStorage.getItem('access_token')
     if (t) fetchProfile()
     else setLoading(false)

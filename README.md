@@ -81,3 +81,13 @@ merchant credentials and hosting details must be supplied before launch.
 WhatsApp orders use +91 9986835474, configured through VITE_WHATSAPP_NUMBER in frontend/.env.local. Customers review their product and delivery details before opening WhatsApp from the cart.
 
 Customer sign-in is removed from storefront navigation. Guest customers prepare product orders and delivery details in WhatsApp. Admin authentication remains at /login. Existing customer account URLs redirect to the cart or contact page.
+
+## Vercel frontend deployment
+
+Import the repository with Root Directory set to ./ and use the root vercel.json.
+The build publishes frontend/dist in static storefront mode. The bundled catalog
+contains the existing development prices and sample stock, awaiting approved
+business data. Orders go to WhatsApp for confirmation. Product pages, cart and
+wishlist work without Django. Admin and database functions run only in the
+existing local full-stack setup. To test the Vercel build locally in PowerShell,
+set $env:VITE_STOREFRONT_MODE = "static" before npm --prefix frontend run build.
