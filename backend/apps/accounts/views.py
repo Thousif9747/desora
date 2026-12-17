@@ -18,6 +18,39 @@ from .serializers import (
 )
 
 
+class ChangePasswordView(APIView):
+    permission_classes = [permissions.IsAdminUser]
+    throttle_scope = 'set_password'
+
+    def post(self, request):
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError
+        from django.db import transaction
+        from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+
+        current, new, confirm = (request.data.get(field) for field in
+                                 ('current_password', 'new_password', 'confirm_password'))
+        if not all(isinstance(p, str) and 0 < len(p) <= 256 for p in (current, new, confirm)):
+            return Response({'detail': 'Complete all password fields.'}, status=400)
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(pk=request.user.pk)
+            if user.role != 'ADM' or not user.is_active or not user.is_staff:
+                return Response(status=403)
+            if not user.check_password(current):
+                return Response({'detail': 'Current password is incorrect.'}, status=400)
+            if new != confirm or new == current or new != new.strip() or len(new) < 12:
+                return Response({'detail': 'Use a different password of at least 12 characters, without leading or trailing spaces. Both new entries must match.'}, status=400)
+            try:
+                validate_password(new, user)
+            except ValidationError as exc:
+                return Response({'detail': ' '.join(exc.messages)}, status=400)
+            user.set_password(new)
+            user.save(update_fields=['password'])
+            for token in OutstandingToken.objects.filter(user=user, blacklistedtoken__isnull=True):
+                BlacklistedToken.objects.get_or_create(token=token)
+        return Response(status=204)
+
+
 class TokenRefreshView(BaseTokenRefreshView):
     throttle_scope = 'refresh'
 

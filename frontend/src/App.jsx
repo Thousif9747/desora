@@ -5,6 +5,7 @@ import { ContentPage } from './pages/store/Account'
 import Wholesale from './pages/store/Wholesale'
 import WholesaleDashboard from './pages/store/WholesaleDashboard'
 import AdminLogin from './pages/AdminLogin'
+import ChangePassword from './pages/admin/ChangePassword'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import AdminLayout from './components/layout/AdminLayout'
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/login" element={<AdminLogin />} />
       <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
         <Route index element={<Dashboard />} />
+        <Route path="change-password" element={<ChangePassword />} />
         <Route path="categories" element={<CategoriesManagement />} />
         <Route path="orders" element={<OrdersManagement />} />
         <Route path="products" element={<ProductsManagement />} />

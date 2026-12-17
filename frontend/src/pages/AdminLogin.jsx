@@ -32,6 +32,7 @@ export default function AdminLogin() {
       <form onSubmit={submit} className="w-full max-w-sm space-y-5 rounded-2xl border border-stone-200 bg-white p-7 shadow-sm">
         <img src="/icons/desora.jpg" alt="Desora Foods" className="h-16 w-16 rounded-full" />
         <h1 className="font-display text-3xl font-bold text-[#174510]">Desora Spices Admin</h1>
+        {new URLSearchParams(window.location.search).get('changed') === '1' && <p role="status">Password changed. Sign in with your new password.</p>}
         <label className="block text-sm font-semibold">Email
           <input className="mt-2 w-full rounded-lg border border-stone-300 p-3" name="email" type="email" autoComplete="username" required />
         </label>

@@ -3,7 +3,7 @@ import { NavLink, Outlet, Navigate, useLocation, useNavigate } from 'react-route
 import {
   LayoutDashboard, ShoppingBag, Package, Boxes, Tags, Megaphone, RotateCcw,
   Users, Truck, CreditCard, FolderTree, Search, Bell, Menu, X, LogOut,
-  ChevronRight, Command, ReceiptText,
+  ChevronRight, Command, ReceiptText, KeyRound,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 
@@ -26,6 +26,7 @@ const groups = [
     { to: '/admin/delivery-partners', label: 'Delivery partners', icon: Truck },
   ] },
   { label: 'System', links: [
+    { to: '/admin/change-password', label: 'Change password', icon: KeyRound },
     { to: '/admin/users', label: 'Users', icon: Users },
     { to: '/admin/payment-settings', label: 'Payment settings', icon: CreditCard },
   ] },
