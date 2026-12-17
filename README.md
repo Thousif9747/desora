@@ -84,10 +84,11 @@ Customer sign-in is removed from storefront navigation. Guest customers prepare 
 
 ## Vercel frontend deployment
 
-Import the repository with Root Directory set to ./ and use the root vercel.json.
-The build publishes frontend/dist in static storefront mode. The bundled catalog
+Set the Vercel Root Directory to `frontend`. Vercel reads `frontend/vercel.json`
+and runs `npm ci` beside the lockfile. It publishes `dist` in static storefront mode.
+The bundled catalog
 contains the existing development prices and sample stock, awaiting approved
 business data. Orders go to WhatsApp for confirmation. Product pages, cart and
 wishlist work without Django. Admin and database functions run only in the
-existing local full-stack setup. To test the Vercel build locally in PowerShell,
+full-stack setup. To test the Vercel build locally in PowerShell,
 set $env:VITE_STOREFRONT_MODE = "static" before npm --prefix frontend run build.
