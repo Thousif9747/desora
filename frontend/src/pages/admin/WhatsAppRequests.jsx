@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { get, patch } from '../../api/client'
 
-export default function WhatsAppRequests() {
+export default function WhatsAppRequests({ onOrderConfirmed }) {
+  const [notice, setNotice] = useState('')
   const [page, setPage] = useState(1)
   const [revision, refresh] = useState(0)
   const [data, setData] = useState(null)
@@ -22,9 +23,13 @@ export default function WhatsAppRequests() {
     setBusy(true)
     try {
       const result = await patch('/orders/whatsapp/' + reference + '/', {status})
-      if (!result.ok) throw new Error()
+      if (!result.ok) throw new Error(result.data?.detail || 'Could not update this request. Refresh to check its status.')
+      if (result.data?.order_number) {
+        setNotice(`Order ${result.data.order_number} is ready. Open it in Orders to mark payment collected.`)
+        onOrderConfirmed()
+      }
       refresh(n => n + 1)
-    } catch { setError('Could not update this request. Refresh to check its status.') }
+    } catch (failure) { setError(failure.message) }
     finally { setBusy(false) }
   }
   return <section className="mb-6 rounded-2xl border border-green-200 bg-white p-5 text-sm">
@@ -32,7 +37,8 @@ export default function WhatsAppRequests() {
       <h2 className="text-lg font-bold text-green-900">WhatsApp requests</h2>
       <button onClick={() => refresh(n => n+1)}>Refresh</button>
     </div>
-    <p className="my-2 text-stone-600">Match the reference with the customer’s message before confirming. These requests do not change inventory or sales totals.</p>
+    <p className="my-2 text-stone-600">Match the reference with the customer’s message. Confirming creates an order and reserves stock. Revenue updates after payment is collected.</p>
+    {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}
     {!data && !error && <p>Loading…</p>}
     {data?.results.length === 0 && <p>No saved requests yet.</p>}
@@ -42,9 +48,9 @@ export default function WhatsAppRequests() {
       <p>{row.phone} · {row.address}</p>
       <p>{row.notes}</p>
       <ul className="my-3">{row.lines.map((line,i) => <li key={i}>{line.quantity} × {line.name} · {line.pack} · ₹{line.price} each</li>)}</ul>
-      {row.status === 'PENDING' && <div className="flex gap-4">
-        <button disabled={busy} onClick={() => update(row.reference,'CONFIRMED')} className="rounded-lg bg-green-900 px-3 py-2 text-white">Confirm request</button>
-        <button disabled={busy} onClick={() => update(row.reference,'CANCELLED')}>Cancel request</button>
+      {row.status !== 'CANCELLED' && <div className="flex gap-4">
+        <button disabled={busy} onClick={() => update(row.reference,'CONFIRMED')} className="rounded-lg bg-green-900 px-3 py-2 text-white">{row.status === 'PENDING' ? 'Confirm request' : 'Get order number'}</button>
+        {row.status === 'PENDING' && <button disabled={busy} onClick={() => update(row.reference,'CANCELLED')}>Cancel request</button>}
       </div>}
     </details>)}
     <div className="flex gap-4">

@@ -18,6 +18,7 @@ const STATUS_LABELS = { PENDING: 'Pending', PROCESSING: 'Processing', SHIPPED: '
 
 export default function OrdersManagement() {
   const [orders, setOrders] = useState([])
+  const [ordersRevision, setOrdersRevision] = useState(0)
   const [loading, setLoading] = useState(true)
   const [viewOrder, setViewOrder] = useState(null)
   const [manageOrder, setManageOrder] = useState(null)
@@ -80,7 +81,7 @@ export default function OrdersManagement() {
       })
       .catch(() => setOrders([]))
       .finally(() => setLoading(false))
-  }, [statusFilter, dateFrom, dateTo, deliveryPartnerFilter])
+  }, [statusFilter, dateFrom, dateTo, deliveryPartnerFilter, ordersRevision])
 
   // Fetch payment data for the selected manage order
   useEffect(() => {
@@ -652,7 +653,7 @@ export default function OrdersManagement() {
   return (
     <div>
       <AdminPageHeader eyebrow="Order management" title="Orders" description="View, filter, and manage all customer orders from one place." />
-      <WhatsAppRequests />
+      <WhatsAppRequests onOrderConfirmed={() => setOrdersRevision(value => value + 1)} />
 
       {/* Filters */}
       <Card className="p-4 mb-6 bg-white/90 border-beige-200">

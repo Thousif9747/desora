@@ -11,7 +11,7 @@ from rest_framework import mixins, viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError as RestValidationError
 from rest_framework.response import Response
-from .models import Order, OrderItem, OrderStatusHistory, DeliveryAssignment, BatchAllocation
+from .models import Order, OrderItem, OrderStatusHistory, DeliveryAssignment, BatchAllocation, WhatsAppRequest
 from .serializers import OrderSerializer
 from apps.accounts.serializers import AdminUserSerializer
 from apps.commerce.models import CartItem
@@ -703,14 +703,18 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         if status_filter:
             qs = qs.filter(current_status=status_filter)
 
+        whatsapp_ids = WhatsAppRequest.objects.values('reference')
+        revenue_orders = qs.filter(
+            ~Q(pk__in=whatsapp_ids) | Q(payment__current_status='COLLECTED')
+        ).exclude(pk__in=whatsapp_ids, current_status='CANCELLED')
         # ── Summary ──
         summary_data = qs.aggregate(
-            total_revenue=Sum('total_amount'),
             total_orders=Count('id'),
         )
         total_orders = summary_data['total_orders'] or 0
-        total_revenue = summary_data['total_revenue'] or 0
-        avg_order_value = total_revenue / total_orders if total_orders else 0
+        total_revenue = revenue_orders.aggregate(total=Sum('total_amount'))['total'] or 0
+        revenue_count = revenue_orders.count()
+        avg_order_value = total_revenue / revenue_count if revenue_count else 0
         summary = {
             'total_revenue': float(total_revenue),
             'total_orders': total_orders,
@@ -748,7 +752,7 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
 
         # ── Monthly revenue ──
         monthly_qs = (
-            qs
+            revenue_orders
             .annotate(month=TruncMonth('created_at'))
             .values('month')
             .annotate(
@@ -769,7 +773,7 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         # ── Top products ──
         top_products_qs = (
             OrderItem.objects
-            .filter(order__in=qs)
+            .filter(order__in=revenue_orders)
             .values('product_id', 'product_name', 'product_slug')
             .annotate(
                 total_qty=Sum('quantity'),
