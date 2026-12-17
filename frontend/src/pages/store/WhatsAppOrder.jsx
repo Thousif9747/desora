@@ -44,6 +44,8 @@ export default function WhatsAppOrder({ lines, total, priceOf }) {
   function prepare(event) {
     event.preventDefault()
     const customer = Object.fromEntries(new FormData(event.currentTarget))
+    customer.address = customer.address.trim() + ', PIN ' + customer.pin
+    delete customer.pin
     setDraft({ ...customer, lines:JSON.parse(items), reference:crypto.randomUUID() })
     setNotice('')
     setMessage(buildWhatsAppMessage(lines.map(line => ({ ...line, price:priceOf(line.item, line.option) })), total, customer))
@@ -71,7 +73,8 @@ export default function WhatsAppOrder({ lines, total, priceOf }) {
       <form className="store-form" onSubmit={prepare} onChange={() => setMessage('')}>
         <label>Your name<input name="name" autoComplete="name" maxLength="100" required /></label>
         <label>Mobile number<input name="phone" type="tel" autoComplete="tel" maxLength="25" required /></label>
-        <label>Delivery address and PIN code<textarea name="address" autoComplete="street-address" maxLength="500" required /></label>
+        <label>Delivery address<textarea name="address" autoComplete="street-address" maxLength="488" required /></label>
+        <label>Indian PIN code<input name="pin" inputMode="numeric" autoComplete="postal-code" pattern="[1-9][0-9]{5}" maxLength="6" title="Enter a six-digit Indian PIN code" required /></label>
         <label>Notes (optional)<textarea name="notes" maxLength="500" /></label>
         <button className="store-button outline" type="submit">Review WhatsApp message</button>
       </form>
