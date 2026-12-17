@@ -484,10 +484,10 @@ p, h1, h2, h3, h4, h5, h6, a, td, th {
 
 /* Admin operational surfaces — deliberately scoped away from the storefront. */
 .admin-shell main {
-  --admin-ink: #102019;
-  --admin-muted: #637068;
-  --admin-line: #e3e4dc;
-  --admin-panel: #fffefa;
+  --admin-ink: #173c20;
+  --admin-muted: #655e50;
+  --admin-line: #e5d9c0;
+  --admin-panel: #fffdf8;
 }
 
 .admin-page-header,
@@ -500,12 +500,11 @@ p, h1, h2, h3, h4, h5, h6, a, td, th {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 1.15rem 0 1.35rem !important;
+  padding: clamp(1.2rem, 3vw, 2rem) !important;
   margin-bottom: 1rem;
-  border: 0 !important;
-  border-bottom: 1px solid var(--admin-line) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
+  border: 1px solid var(--admin-line) !important;
+  border-radius: 1rem !important;
+  background: linear-gradient(115deg, #fffdf8, #f6e9ce) !important;
   box-shadow: none !important;
   color: var(--admin-ink) !important;
 }
@@ -518,7 +517,7 @@ p, h1, h2, h3, h4, h5, h6, a, td, th {
 .admin-page-header__eyebrow,
 .admin-shell main section:first-child[class*="bg-gradient"] p[class*="uppercase"] {
   margin-bottom: .4rem !important;
-  color: #2f7750 !important;
+  color: #70511e !important;
   font-size: .69rem !important;
   font-weight: 800;
   letter-spacing: .15em !important;
@@ -527,7 +526,7 @@ p, h1, h2, h3, h4, h5, h6, a, td, th {
 .admin-page-header h1,
 .admin-shell main section:first-child[class*="bg-gradient"] h1 {
   color: var(--admin-ink) !important;
-  font-family: inherit !important;
+  font-family: var(--font-display) !important;
   font-size: clamp(1.75rem, 3vw, 2.25rem) !important;
   font-weight: 750 !important;
   line-height: 1.08;
@@ -571,8 +570,8 @@ p, h1, h2, h3, h4, h5, h6, a, td, th {
 }
 .admin-shell main thead tr {
   border-bottom: 1px solid var(--admin-line) !important;
-  background: #f2f4ee !important;
-  color: #536158 !important;
+  background: #f7eedb !important;
+  color: #524935 !important;
 }
 .admin-shell main thead th {
   padding-top: .8rem !important;
@@ -582,7 +581,7 @@ p, h1, h2, h3, h4, h5, h6, a, td, th {
   white-space: nowrap;
 }
 .admin-shell main tbody tr { transition: background-color .15s ease; }
-.admin-shell main tbody tr:hover { background: #f5f8f3 !important; }
+.admin-shell main tbody tr:hover { background: #faf5e9 !important; }
 .admin-shell main tbody td { border-color: #ecece6; }
 
 .admin-shell main input:not([type="checkbox"]):not([type="radio"]),
