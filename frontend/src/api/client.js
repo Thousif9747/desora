@@ -10,7 +10,8 @@ function getToken() {
 }
 
 async function request(endpoint, options = {}) {
-  const token = getToken()
+  // Sign-in must work even when a password change revoked the previous token.
+  const token = endpoint === '/api/auth/login/' ? null : getToken()
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
   const headers = isFormData ? { ...options.headers } : { 'Content-Type': 'application/json', ...options.headers }
   if (token) headers['Authorization'] = `Bearer ${token}`
