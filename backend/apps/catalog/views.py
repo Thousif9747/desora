@@ -59,6 +59,11 @@ class CategoryViewSet(UnpaginatedAllMixin, viewsets.ModelViewSet):
 
 
 class ProductViewSet(UnpaginatedAllMixin, viewsets.ModelViewSet):
+    @action(detail=False, methods=['get'], authentication_classes=[])
+    def storefront(self, request):
+        products = self.get_queryset().filter(slug='chilli-powder', is_active=True)
+        return Response(self.get_serializer(products, many=True).data)
+
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     permission_classes = [permissions.AllowAny]

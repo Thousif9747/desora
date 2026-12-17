@@ -84,15 +84,14 @@ export function StoreLayout() {
   const [menu, setMenu] = useState(false)
   const { user } = useAuth()
   useEffect(() => {
-    if (import.meta.env.VITE_STOREFRONT_MODE === 'static') {
-      setProducts(staticCatalog)
-      setCatalogState('ready')
-      return
-    }
     let active = true
-    get('/catalog/products/', { all: 1 }).then(result => {
+    const staticMode = import.meta.env.VITE_STOREFRONT_MODE === 'static'
+    const otherSpices = staticCatalog.filter(product => product.slug !== 'chilli-powder')
+    if (staticMode) setProducts(otherSpices)
+    get(staticMode ? '/catalog/products/storefront/' : '/catalog/products/', { all: 1 }).then(result => {
       if (!active) return
-      const visible = result.ok ? extractList(result.data) : []
+      const products = result.ok ? extractList(result.data) : []
+      const visible = staticMode ? [...products, ...otherSpices] : products
       setProducts(user?.role === 'ADM' ? visible.map(({ wholesale_price, variants, ...product }) => ({
         ...product, variants: variants?.map(({ wholesale_price, ...variant }) => variant),
       })) : visible)
@@ -110,9 +109,14 @@ export function StoreLayout() {
   }, [drawer])
   const catalog = products.filter(product => product.is_active && product.is_available)
   const lines = cart.flatMap(line => {
-    const product = catalog.find(item => item.id === line.product)
-    const variant = activeVariants(product || {}).find(item => item.id === line.variant)
-    return product && (!line.variant || variant) ? [{ ...line, item: product, option: variant }] : []
+    const legacy = staticCatalog.find(item => item.id === line.product)
+    const product = catalog.find(item => item.id === line.product || item.slug === legacy?.slug)
+    if (!product) return []
+    const legacyPack = legacy?.variants.find(item => item.id === line.variant)
+    const variant = activeVariants(product).find(item => item.id === line.variant || item.name === legacyPack?.name)
+    const quantity = Math.min(line.quantity, variant?.stock ?? product.stock)
+    return quantity > 0 && (!line.variant || variant)
+      ? [{ ...line, quantity, product: product.id, variant: variant?.id, item: product, option: variant }] : []
   })
   const total = lines.reduce((sum, line) => sum + Number(unitPrice(line.item, line.option)) * line.quantity, 0)
   function add(product, variant, quantity = 1, openCart = true, source = null) {
@@ -120,11 +124,12 @@ export function StoreLayout() {
     const minimum = wholesaleMinimum(product, variant)
     if ((variant?.stock ?? product.stock) < minimum) return
     setCart(current => {
-      const existing = current.find(line => line.key === key)
+      const existing = current.find(line => line.key === key || lines.some(resolved =>
+        resolved.key === line.key && resolved.product === product.id && resolved.variant === variant?.id))
       const next = Math.min(variant?.stock ?? product.stock, existing ? existing.quantity + quantity : Math.max(quantity, minimum))
       if (!next) return current
       const line = { key, product: product.id, variant: variant?.id, quantity: next }
-      return existing ? current.map(item => item.key === key ? line : item) : [...current, line]
+      return existing ? current.map(item => item.key === existing.key ? line : item) : [...current, line]
     })
     if (source && !reducedMotion) {
       const origin = source.closest('.spice-card, .product-detail')?.querySelector('.pack-art, .pack-photo')?.getBoundingClientRect()
@@ -377,7 +382,7 @@ export function Checkout() {
   const [draft, setDraft] = useState({})
   const [addresses, setAddresses] = useState([])
   useEffect(() => {
-    if (!user) return
+    if (!user || user.role === 'ADM') return
     let active = true
     get('/auth/addresses/').then(result => { if (active && result.ok) setAddresses(result.data) }).catch(() => {})
     return () => { active = false }
@@ -419,7 +424,7 @@ export function Checkout() {
   }
   return <section className="store-section narrow"><h1>Checkout</h1>
     {order ? <div role="status"><h2>Order placed</h2><p>{order.order_number} · {money(order.total_amount)}</p><Link className="store-button" to="/orders">View orders</Link></div>
-      : loading ? <p>Loading account…</p> : !user ? <><p>Review your cart and send your order details through WhatsApp.</p><CartContents {...context} /><WhatsAppOrder lines={context.lines} total={context.total} priceOf={unitPrice} /></>
+      : loading ? <p>Loading account…</p> : (!user || user.role === 'ADM') ? <><p>Review your cart and send your order details through WhatsApp.</p><CartContents {...context} /><WhatsAppOrder lines={context.lines} total={context.total} priceOf={unitPrice} /></>
       : !context.lines.length ? <><p>Add a spice to your cart to continue.</p><Link to="/shop">Shop spices</Link></>
       : review ? <div className="store-form">
         <h2>Review your order</h2>

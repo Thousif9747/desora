@@ -9,6 +9,8 @@ class AdminGateway:
 
     def __call__(self, request):
         path = request.path
+        if request.method == 'GET' and path == '/api/catalog/products/storefront/':
+            return self.get_response(request)
         if path == '/api/health/' or (request.method == 'POST' and path in {
             '/api/auth/login/', '/api/auth/refresh/', '/api/orders/whatsapp/'
         }):
