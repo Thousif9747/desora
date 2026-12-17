@@ -3,7 +3,6 @@ function getToken() {
 }
 
 async function request(endpoint, options = {}) {
-  if (import.meta.env.VITE_STOREFRONT_MODE === 'static') return { ok:false, status:503, data:{detail:'Contact Desora on WhatsApp for assistance.'} }
   const token = getToken()
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
   const headers = isFormData ? { ...options.headers } : { 'Content-Type': 'application/json', ...options.headers }

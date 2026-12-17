@@ -2,6 +2,18 @@ import uuid
 from django.db import models
 
 
+class WhatsAppRequest(models.Model):
+    """Consented enquiries only. No inventory, billing or sales side effects."""
+    reference = models.UUIDField(primary_key=True)
+    name = models.CharField(max_length=100)
+    phone = models.CharField(max_length=25)
+    address = models.CharField(max_length=500)
+    notes = models.CharField(max_length=500, blank=True)
+    lines = models.JSONField()
+    status = models.CharField(max_length=12, default='PENDING')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class Order(models.Model):
     STATUS_CHOICES = [
         ('PENDING', 'Pending'),

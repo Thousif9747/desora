@@ -165,7 +165,7 @@ export function StoreLayout() {
         <nav aria-label="Footer business"><h2>For your business</h2><Link to="/wholesale">Become a retail partner</Link><Link to="/wholesale">Bulk orders & quotations</Link><a href="https://wa.me/919986835474" target="_blank" rel="noopener noreferrer">Speak to Desora</a></nav>
         <nav aria-label="Footer support"><h2>Here to help</h2><Link to="/cart">Your cart</Link><a href="https://wa.me/919986835474" target="_blank" rel="noopener noreferrer">Order support on WhatsApp</a><Link to="/wishlist">Wishlist</Link><Link to="/our-story">Our story</Link><Link to="/contact">Contact us</Link></nav>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} Desora Spices</span><div><Link to="/terms">Terms of service</Link>{import.meta.env.VITE_STOREFRONT_MODE !== "static" && <Link to="/admin">Admin</Link>}<a href="#root">Back to top ↑</a></div></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} Desora Spices</span><div><Link to="/terms">Terms of service</Link><Link to="/admin">Admin</Link><a href="#root">Back to top ↑</a></div></div>
     </footer>
     <nav className="store-bottom" aria-label="Mobile shopping">
       <NavLink to="/" end><House size={21} aria-hidden="true" /><span>Home</span></NavLink>

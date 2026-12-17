@@ -1,6 +1,8 @@
 from .base import *
 
 DEBUG = False
+if config('DESORA_ADMIN_GATEWAY', default=False, cast=bool):
+    MIDDLEWARE = [*MIDDLEWARE, 'config.gateway.AdminGateway']
 SECRET_KEY = config('DJANGO_SECRET_KEY')
 DESORA_INCLUSIVE_GST_PERCENT = config('DESORA_INCLUSIVE_GST_PERCENT', cast=Decimal)
 if not Decimal('0') <= DESORA_INCLUSIVE_GST_PERCENT <= Decimal('100'):
