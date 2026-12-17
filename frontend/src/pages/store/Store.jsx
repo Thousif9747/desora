@@ -55,32 +55,6 @@ function Pack({ product }) {
     style={{ backgroundPosition: ['5.97%', '47.15%', '88.33%'][index % 3] + ' ' + (index < 3 ? '0%' : '100%') }} />
 }
 
-function LogoReveal() {
-  const reducedMotion = useReducedMotion()
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    if (reducedMotion) return
-    try {
-      if (sessionStorage.getItem('desora-logo-seen')) return
-      sessionStorage.setItem('desora-logo-seen', '1')
-    } catch {
-      return
-    }
-    setVisible(true)
-    const timer = window.setTimeout(() => setVisible(false), 1600)
-    return () => window.clearTimeout(timer)
-  }, [reducedMotion])
-
-  if (!visible || reducedMotion) return null
-  return <div className="store-logo-reveal" aria-hidden="true" onAnimationEnd={event => {
-    if (event.target === event.currentTarget) setVisible(false)
-  }}>
-    <div className="store-logo-reveal__mark">
-      <img src="/icons/desora.jpg" alt="" width="128" height="128" />
-    </div>
-  </div>
-}
-
 export function StoreLayout() {
   const { pathname } = useLocation()
   const storefront = useRef(null)
@@ -176,7 +150,6 @@ export function StoreLayout() {
   const context = { catalog, catalogState, lines, total, add, change, saved, toggleSaved, recent, recordViewed, clearCart: () => setCart([]) }
   const count = lines.reduce((sum, line) => sum + line.quantity, 0)
   return <div className="desora-store" ref={storefront}>
-    <LogoReveal />
     <div className="store-notice">Indian spices for home and business <Link to="/wholesale">Become a retail partner <ArrowRight size={13} /></Link></div>
     <header className="store-header">
       <button className="mobile-menu icon-button" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}><Menu /></button>

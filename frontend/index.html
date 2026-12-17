@@ -6,8 +6,75 @@
     <meta name="description" content="Shop Desora Spices and explore Indian spice powders, masala blends and wholesale partnerships." />
     <link rel="icon" href="/icons/desora.jpg" />
     <title>Desora Spices | Real Spices. Real Flavours.</title>
+    <script>
+      if (!/^\/(admin|login|django-admin)(\/|$)/.test(location.pathname)
+          && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('show-brand-opening')
+      }
+    </script>
+    <style>
+      #brand-opening { display: none; }
+      .show-brand-opening #brand-opening {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 50% 45%, #285335, #102c1d 67%);
+        pointer-events: none;
+        animation: brand-opening-exit 1.9s ease both;
+      }
+      .brand-opening-mark {
+        width: clamp(110px, 24vmin, 164px);
+        aspect-ratio: 1;
+        position: relative;
+        margin: 0;
+      }
+      .brand-opening-mark img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        border-radius: 50%;
+        box-shadow: 0 16px 52px #07170c9c;
+        animation: brand-opening-logo .82s .13s cubic-bezier(.2,.7,.25,1) both;
+      }
+      @property --brand-arc {
+        syntax: '<angle>';
+        initial-value: 0deg;
+        inherits: false;
+      }
+      .brand-opening-mark::after {
+        content: '';
+        position: absolute;
+        inset: -12px;
+        border-radius: 50%;
+        background: conic-gradient(from -45deg, #a77730, #fad990 var(--brand-arc), transparent var(--brand-arc));
+        mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+        animation: brand-opening-ring 1.23s ease-out both;
+      }
+      @keyframes brand-opening-ring {
+        from { --brand-arc: 0deg; opacity: 0; transform: scale(.94); }
+        23% { opacity: 1; }
+        to { --brand-arc: 360deg; opacity: 1; transform: scale(1); }
+      }
+      @keyframes brand-opening-logo {
+        from { opacity: 0; transform: translateY(10px) scale(.84); clip-path: inset(100% 0 0 round 50%); }
+        to { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(0 round 50%); }
+      }
+      @keyframes brand-opening-exit {
+        0%, 74% { opacity: 1; visibility: visible; }
+        100% { opacity: 0; visibility: hidden; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .show-brand-opening #brand-opening { display: none; }
+      }
+    </style>
   </head>
   <body>
+    <div id="brand-opening" aria-hidden="true">
+      <div class="brand-opening-mark"><img src="/icons/desora.jpg" width="164" height="164" fetchpriority="high" alt="" /></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
