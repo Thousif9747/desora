@@ -5,8 +5,8 @@ import { ArrowRight, ChefHat, ClipboardList, MessageCircle, Package, Store } fro
 const meals = [
   { label:'Everyday cooking', title:'A little spice. A lot of possibility.', description:'Build the base for dals, vegetables and comforting curries.', category:'Everyday Spices', names:['Turmeric Powder','Chilli Powder','Coriander Powder'], recipe:'Turmeric rice', method:'Temper cumin in oil, add rinsed rice and turmeric, then cook with water and salt. Finish with lemon and coriander.' },
   { label:'Rich curries', title:'Make room for deeper flavour.', description:'Bring warm, aromatic notes to chickpeas, gravies and slow-cooked favourites.', category:'Traditional Masalas', names:['Garam Masala'], recipe:'Masala chickpeas', method:'Soften onion and garlic, add tomatoes and cooked chickpeas, and simmer. Stir in garam masala towards the end and serve with rice.' },
-  { label:'Chicken night', title:'Your next marinade starts here.', description:'Find the masala for kebabs, grills and family favourites.', category:'Chicken Masalas', names:['Chicken Kabab Powder'], recipe:'Chicken marinade', method:'Mix chicken kabab powder with yogurt, lemon and a little oil. Coat chicken, refrigerate to marinate, and cook thoroughly before serving.' },
-  { label:'Fish fry', title:'Bring a coastal favourite home.', description:'Give your pan-fried fish a fragrant masala coating.', category:'Fish Masalas', names:['Fish Fry Masala Powder'], recipe:'Pan-fried masala fish', method:'Coat fish with fish fry masala, lemon and a little oil. Pan-fry until cooked through, then serve with lime and onion.' },
+  { label:'Chicken night', title:'Your next marinade starts here.', description:'Find the masala for kebabs, grills and family favourites.', category:'Chicken Masalas', names:['Chicken Kabab Masala'], recipe:'Chicken marinade', method:'Mix chicken kabab masala with yogurt, lemon and a little oil. Coat chicken, refrigerate to marinate, and cook thoroughly before serving.' },
+  { label:'Fish fry', title:'Bring a coastal favourite home.', description:'Give your pan-fried fish a fragrant masala coating.', category:'Fish Masalas', names:['Fish Fry Masala'], recipe:'Pan-fried masala fish', method:'Coat fish with fish fry masala, lemon and a little oil. Pan-fry until cooked through, then serve with lime and onion.' },
 ]
 
 export default function HomeFeatures({ catalog, renderPack }) {
@@ -18,11 +18,11 @@ export default function HomeFeatures({ catalog, renderPack }) {
       <div className="meal-tabs" role="group" aria-label="Choose what you are cooking">
         {meals.map((item,index) => <button key={item.label} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>{item.label}</button>)}
       </div>
-      <div className="meal-panel">
+      <div className="meal-panel" key={meal.label} aria-live="polite">
         <div className="meal-copy"><h3>{meal.title}</h3><p>{meal.description}</p><Link className="store-button" to={'/shop?category=' + encodeURIComponent(meal.category)}>Find my spices <ArrowRight size={16} /></Link></div>
         <div className="meal-products">{meal.names.map(name => {
           const product = catalog.find(item => item.name === name)
-          const slug = name.toLowerCase().replaceAll(' ','-')
+          const slug = product?.slug || (name === 'Chicken Kabab Masala' ? 'chicken-kabab-powder' : name === 'Fish Fry Masala' ? 'fish-fry-masala-powder' : name.toLowerCase().replaceAll(' ','-'))
           return <Link key={name} to={'/shop/' + slug}>{renderPack(product || { name, slug })}<strong>{name}</strong></Link>
         })}</div>
       </div>

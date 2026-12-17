@@ -3,13 +3,13 @@ const entries = [
   ['Turmeric Powder','Everyday Spices','Golden colour for everyday cooking.',58],
   ['Coriander Powder','Everyday Spices','Earthy, citrusy aroma.',55],
   ['Garam Masala','Traditional Masalas','A warming blend of aromatic spices.',120],
-  ['Chicken Kabab Powder','Chicken Masalas','A fragrant blend for kebabs and marinades.',90],
-  ['Fish Fry Masala Powder','Fish Masalas','A punchy blend for pan-fried fish.',95],
+  ['Chicken Kabab Masala','Chicken Masalas','A fragrant blend for kebabs and marinades.',90],
+  ['Fish Fry Masala','Fish Masalas','A punchy blend for pan-fried fish.',95],
 ]
 
 // Development catalog for the static storefront. Confirm final prices through WhatsApp.
 export default entries.map(([name,category_name,description,base_price]) => {
-  const slug = name.toLowerCase().replaceAll(' ','-')
+  const slug = (name === 'Chicken Kabab Masala' ? 'chicken-kabab-powder' : name === 'Fish Fry Masala' ? 'fish-fry-masala-powder' : name.toLowerCase().replaceAll(' ','-'))
   return {
     id:slug, slug, name, category_name, description, base_price, stock:0,
     is_active:true, is_available:true, is_featured:true,

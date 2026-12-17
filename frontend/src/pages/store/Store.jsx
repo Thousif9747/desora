@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useOutletContext, useParams, useSearchParams, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useOutletContext, useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, ChevronLeft, ChevronRight, Heart, Pause, Play, Sparkles, House, Grid2X2, Menu, PackageCheck, Search, ShoppingBag, Store, Truck, MessageCircle, X } from 'lucide-react'
 import { extractList, get, post } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
@@ -15,11 +16,11 @@ const collection = [
   ['Turmeric Powder', 'Everyday Spices', 'Golden colour for everyday cooking.'],
   ['Coriander Powder', 'Everyday Spices', 'Earthy, citrusy aroma.'],
   ['Garam Masala', 'Traditional Masalas', 'A warming blend of aromatic spices.'],
-  ['Chicken Kabab Powder', 'Chicken Masalas', 'A fragrant blend for kebabs and marinades.'],
-  ['Fish Fry Masala Powder', 'Fish Masalas', 'A punchy blend for pan-fried fish.'],
+  ['Chicken Kabab Masala', 'Chicken Masalas', 'A fragrant blend for kebabs and marinades.'],
+  ['Fish Fry Masala', 'Fish Masalas', 'A punchy blend for pan-fried fish.'],
 ].map(([name, category_name, description], index) => ({
   name, category_name, description, index,
-  slug: name.toLowerCase().replaceAll(' ', '-'),
+  slug: (name === 'Chicken Kabab Masala' ? 'chicken-kabab-powder' : name === 'Fish Fry Masala' ? 'fish-fry-masala-powder' : name.toLowerCase().replaceAll(' ', '-')),
 }))
 const money = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(value)
 const nav = [['Home', '/'], ['Shop', '/shop'], ['Wholesale', '/wholesale'], ['Recipes', '/recipes'], ['Our Story', '/our-story'], ['Contact', '/contact']]
@@ -51,12 +52,29 @@ function Pack({ product }) {
   if (product.image_url) return <img className="pack-photo" src={product.image_url} alt={product.name} />
   if (index < 0) return <div className="pack-placeholder"><PackageCheck size={44} /></div>
   return <div role="img" aria-label={product.name + ' packaging'} className="pack-art"
-    style={{ backgroundPosition: ['8.06%', '50%', '91.94%'][index % 3] + ' ' + (index < 3 ? '0%' : '100%') }} />
+    style={{ backgroundPosition: ['5.97%', '47.15%', '88.33%'][index % 3] + ' ' + (index < 3 ? '0%' : '100%') }} />
 }
 
 export function StoreLayout() {
+  const { pathname } = useLocation()
+  const storefront = useRef(null)
+  const [flyingPack, setFlyingPack] = useState(null)
+  const reducedMotion = useReducedMotion()
   const [products, setProducts] = useState([])
   const [catalogState, setCatalogState] = useState('loading')
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('section-arrived')
+        observer.unobserve(entry.target)
+      })
+    }, { threshold: 0.08 })
+    const sections = storefront.current?.querySelectorAll('main .store-section') || []
+    sections.forEach(section => observer.observe(section))
+    return () => { observer.disconnect(); sections.forEach(section => section.classList.remove('section-arrived')) }
+  }, [pathname, catalogState])
   const [cart, setCart] = useState(() => stored('desora-cart'))
   const [saved, setSaved] = useState(() => stored('desora-wishlist'))
   const [recent, setRecent] = useState(() => { const items = stored('desora-recent'); return Array.isArray(items) ? items.filter(item => typeof item === 'string').slice(0,6) : [] })
@@ -97,7 +115,7 @@ export function StoreLayout() {
     return product && (!line.variant || variant) ? [{ ...line, item: product, option: variant }] : []
   })
   const total = lines.reduce((sum, line) => sum + Number(unitPrice(line.item, line.option)) * line.quantity, 0)
-  function add(product, variant, quantity = 1, openCart = true) {
+  function add(product, variant, quantity = 1, openCart = true, source = null) {
     const key = variant?.id || product.id
     const minimum = wholesaleMinimum(product, variant)
     if ((variant?.stock ?? product.stock) < minimum) return
@@ -108,6 +126,12 @@ export function StoreLayout() {
       const line = { key, product: product.id, variant: variant?.id, quantity: next }
       return existing ? current.map(item => item.key === key ? line : item) : [...current, line]
     })
+    if (source && !reducedMotion) {
+      const origin = source.closest('.spice-card, .product-detail')?.querySelector('.pack-art, .pack-photo')?.getBoundingClientRect()
+      const targets = [...(storefront.current?.querySelectorAll('.bag, .store-bottom a[href="/cart"]') || [])]
+      const destination = targets.map(node => node.getBoundingClientRect()).find(rect => rect.width > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight)
+      if (origin && destination) setFlyingPack({ product, id:Date.now(), x:origin.left + origin.width/2 - 25, y:origin.top + origin.height/2 - 30, toX:destination.left + destination.width/2 - 25, toY:destination.top + destination.height/2 - 30 })
+    }
     if (openCart) setDrawer(true)
   }
   function change(key, quantity) {
@@ -120,7 +144,7 @@ export function StoreLayout() {
   function toggleSaved(slug) { setSaved(list => list.includes(slug) ? list.filter(item => item !== slug) : [...list, slug]) }
   const context = { catalog, catalogState, lines, total, add, change, saved, toggleSaved, recent, recordViewed, clearCart: () => setCart([]) }
   const count = lines.reduce((sum, line) => sum + line.quantity, 0)
-  return <div className="desora-store">
+  return <div className="desora-store" ref={storefront}>
     <div className="store-notice">Indian spices for home and business <Link to="/wholesale">Become a retail partner <ArrowRight size={13} /></Link></div>
     <header className="store-header">
       <button className="mobile-menu icon-button" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}><Menu /></button>
@@ -133,6 +157,7 @@ export function StoreLayout() {
       </div>
     </header>
     <main><Outlet context={context} /></main>
+    {flyingPack && <motion.div key={flyingPack.id} className="flying-spice" aria-hidden="true" initial={{x:flyingPack.x,y:flyingPack.y,scale:1,opacity:1}} animate={{x:flyingPack.toX,y:flyingPack.toY,scale:.3,opacity:0}} transition={{duration:.7,ease:'easeInOut'}} onAnimationComplete={() => setFlyingPack(null)}><Pack product={flyingPack.product} /></motion.div>}
     <footer className="store-footer">
       <div className="footer-main">
         <div className="footer-brand"><Link to="/" className="footer-wordmark"><img src="/icons/desora.jpg" alt="" /><strong>Desora Spices</strong></Link><p className="footer-tagline">Real spices. Real flavours.</p><p>For everyday meals, memorable gatherings and the businesses that bring them together.</p><a className="footer-whatsapp" href="https://wa.me/919986835474" target="_blank" rel="noopener noreferrer">Chat on WhatsApp <ArrowRight size={16} /></a><a className="footer-phone" href="tel:+919986835474">+91 99868 35474</a></div>
@@ -159,83 +184,57 @@ export function StoreLayout() {
 }
 
 function Card({ product }) {
+  const reducedMotion = useReducedMotion()
   const { saved, toggleSaved, add } = useOutletContext()
   const variants = activeVariants(product)
   const [selectedPack, setSelectedPack] = useState('')
   const variant = variants.find(item => item.id === selectedPack) || availablePack(product) || variants[0]
-  return <article className="spice-card">
+  return <motion.article className="spice-card" initial={false} whileInView={reducedMotion ? {} : { opacity:[0.65,1], y:[18,0] }} viewport={{ once:true, amount:0.15 }} transition={{duration:0.45,ease:'easeOut'}}>
     <Link className="spice-visual" to={'/shop/' + product.slug}><Pack product={product} /></Link>
     <button className="favorite icon-button" aria-label={`Save ${product.name}`} aria-pressed={saved.includes(product.slug)} onClick={() => toggleSaved(product.slug)}><Heart size={17} fill={saved.includes(product.slug) ? 'currentColor' : 'none'} /></button>
     <Link className="product-title" to={'/shop/' + product.slug}>{product.name}</Link>
     <small>{product.category_name}</small>
     {variants.length > 0 && <select className="card-pack-select" aria-label={product.name + " pack size"} value={variant?.id || ""} onChange={event => setSelectedPack(event.target.value)}>{variants.map(pack => <option key={pack.id} value={pack.id}>{pack.name}{pack.stock < wholesaleMinimum(product,pack) ? " · Unavailable" : ""}</option>)}</select>}
     {product.id ? <div className="store-row product-buy"><strong>{money(unitPrice(product, variant))}</strong>
-      <button className="store-button" disabled={variants.length ? !variant || variant.stock < wholesaleMinimum(product, variant) : product.stock < wholesaleMinimum(product)} onClick={() => add(product, variant)}>Add</button></div>
+      <button className="store-button" disabled={variants.length ? !variant || variant.stock < wholesaleMinimum(product, variant) : product.stock < wholesaleMinimum(product)} onClick={event => add(product, variant, 1, true, event.currentTarget)}>Add</button></div>
       : <Link className="product-preview" to={'/shop/' + product.slug}>View spice <ArrowRight size={13} /></Link>}
-  </article>
+  </motion.article>
 }
 
 
-const heroColors = ['#c94f30', '#e7a323', '#79973f', '#9c5b31', '#e3742c', '#38838e']
+const campaignImages = ['chilli','turmeric','coriander','garam-masala','chicken-kabab','fish-fry']
 
-function FlavourCarousel() {
-  const [slide, setSlide] = useState({ index: 0, direction: 1 })
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [hovered, setHovered] = useState(false)
-  const [focused, setFocused] = useState(false)
+function CampaignHero() {
+  const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [manualPause, setManualPause] = useState(false)
+  const reducedMotion = useReducedMotion()
   const touchStart = useRef(null)
-  const total = collection.length
-
-  function move(direction) {
-    setSlide(current => ({ index: (current.index + direction + total) % total, direction }))
-  }
-
   useEffect(() => {
-    if (!playing || hovered || focused) return
-    const timer = window.setTimeout(() => {
-      setSlide(current => ({ index: (current.index + 1) % total, direction: 1 }))
-    }, 4200)
-    return () => window.clearTimeout(timer)
-  }, [playing, hovered, focused, slide.index, total])
-
-  const flavour = collection[slide.index]
-  return <div className="flavour-carousel" role="region" aria-label="Featured flavours"
-    style={{ '--flavour': heroColors[slide.index], '--slide-offset': slide.direction > 0 ? '38px' : '-38px' }}
-    onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-    onFocus={() => setFocused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}
-    onKeyDown={event => {
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        event.preventDefault()
-        move(event.key === 'ArrowLeft' ? -1 : 1)
-      }
-    }}>
-    <div className="flavour-stage" onTouchStart={event => { touchStart.current = event.touches[0].clientX }}
-      onTouchCancel={() => { touchStart.current = null }}
-      onTouchEnd={event => {
-        if (touchStart.current === null) return
-        const distance = event.changedTouches[0].clientX - touchStart.current
-        touchStart.current = null
-        if (Math.abs(distance) > 42) move(distance > 0 ? -1 : 1)
-      }}>
-      <span className="flavour-glow" aria-hidden="true" />
-      <div className="hero-packs" key={flavour.slug}>
-        <span className="flavour-sparkles" aria-hidden="true"><Sparkles /><Sparkles /><Sparkles /></span>
-        {[-1, 0, 1].map(offset => {
-          const pack = collection[(slide.index + offset + total) % total]
-          return offset === 0
-            ? <Link key={pack.slug} className="flavour-pack flavour-pack-main" to={'/shop/' + pack.slug} aria-label={'Shop ' + pack.name}><Pack product={pack} /></Link>
-            : <div key={pack.slug} className="flavour-pack" aria-hidden="true"><Pack product={pack} /></div>
-        })}
-      </div>
-    </div>
-    <div className="flavour-controls">
-      <button type="button" className="icon-button" aria-label="Previous flavour" onClick={() => move(-1)}><ChevronLeft size={20} /></button>
-      <div className="flavour-label" aria-live={playing ? 'off' : 'polite'}>
-        <span className="flavour-count">{slide.index + 1} / {total}</span>
-        <Link to={'/shop/' + flavour.slug}>{flavour.name}</Link>
-      </div>
-      <button type="button" className="icon-button" aria-label="Next flavour" onClick={() => move(1)}><ChevronRight size={20} /></button>
-      <button type="button" className="icon-button" aria-label={playing ? 'Pause flavour rotation' : 'Play flavour rotation'} onClick={() => setPlaying(value => !value)}>{playing ? <Pause size={17} /> : <Play size={17} />}</button>
+    if (paused || manualPause || reducedMotion) return
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setIndex(current => (current + 1) % collection.length)
+    }, 5000)
+    return () => window.clearInterval(timer)
+  }, [paused, manualPause, reducedMotion, index])
+  return <div className={'campaign-carousel' + (paused || manualPause || reducedMotion ? ' is-paused' : '')} style={{'--spice-dust':['#db682f','#e8b42d','#c1b267','#a6783f','#df883d','#c8a25a'][index]}} role="region" aria-label="Desora spice collection" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false) }} onTouchStart={event => { touchStart.current = event.touches[0].clientX }} onTouchEnd={event => {
+    if (touchStart.current === null) return
+    const distance = event.changedTouches[0].clientX - touchStart.current
+    touchStart.current = null
+    if (Math.abs(distance) > 40) setIndex(current => (current + (distance < 0 ? 1 : -1) + collection.length) % collection.length)
+  }} onKeyDown={event => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault()
+      setIndex(current => (current + (event.key === 'ArrowRight' ? 1 : -1) + collection.length) % collection.length)
+    }
+  }}>
+    {collection.map((product, position) => <Link key={product.slug} to={'/shop/' + product.slug} className={'campaign-hero campaign-slide' + (position === index ? ' is-active' : '')} aria-label={'Shop Desora ' + product.name} aria-hidden={position !== index} tabIndex={position === index ? 0 : -1}>
+      <img src={'/images/hero/' + campaignImages[position] + '-campaign.png'} alt={'Desora ' + product.name + ' pouch with ground spice powder and ingredients'} fetchPriority={position === 0 ? 'high' : 'auto'} decoding="async" />
+    </Link>)}
+    {!reducedMotion && <div className="spice-dust" key={'dust-' + index} aria-hidden="true">{Array.from({length:14},(_,i) => <i key={i} style={{'--n':i}} />)}</div>}
+    <div className="campaign-pagination" role="group" aria-label="Choose a spice">
+      {collection.map((product,position) => <button key={product.slug} type="button" className={index === position ? 'is-selected' : ''} aria-label={'Show ' + product.name} aria-pressed={index === position} onClick={() => setIndex(position)}><span key={index + '-' + position} /></button>)}
+      <button className="campaign-pause" type="button" aria-label={manualPause ? 'Play hero slideshow' : 'Pause hero slideshow'} aria-pressed={manualPause} onClick={() => setManualPause(value => !value)}>{manualPause ? <Play size={13} /> : <Pause size={13} />}</button>
     </div>
   </div>
 }
@@ -253,10 +252,7 @@ export function Home() {
   const spices = (featured.length ? featured : catalog.length ? catalog : collection).slice(0, 6)
   return <>
     <section className="store-hero"><div className="hero-inner">
-      <div className="hero-copy"><p>Rooted in tradition. Made for your table.</p><h1>Real Spices.<br /><span>Real Flavours.</span></h1><div>Bring a little more colour, warmth and character to every meal.</div>
-        <div className="hero-actions"><Link className="store-button" to="/shop">Discover the spices <ArrowRight size={17} /></Link><Link className="store-button outline" to="/wholesale"><Store size={17} /> Buy for your business</Link></div>
-      </div>
-      <FlavourCarousel />
+      <CampaignHero />
     </div></section>
     <div className="benefits"><span><PackageCheck /> Carefully packed</span><span><Store /> Retail and wholesale</span><span><Truck /> {import.meta.env.VITE_STOREFRONT_MODE === 'static' ? 'Confirm delivery on WhatsApp' : 'PIN code delivery check'}</span></div>
     <section className="store-section"><h2>Shop by Flavour</h2><div className="flavour-grid">{[0, 3, 4, 5].map(index => <Link to={'/shop?category=' + encodeURIComponent(collection[index].category_name)} key={index}><Pack product={collection[index]} /><strong>{collection[index].category_name}</strong></Link>)}</div></section>
@@ -343,7 +339,7 @@ export function Product() {
           {variants.length > 0 && <fieldset className="pack-options modern-pack-options"><legend>Choose your pack</legend>{variants.map(item => <button key={item.id} type="button" aria-pressed={variant?.id === item.id} onClick={() => { setVariantId(item.id); setQuantity(wholesaleMinimum(product,item)) }}><strong>{item.name}</strong><small>{money(unitPrice(product,item))}</small>{item.stock < wholesaleMinimum(product,item) && <span>Unavailable</span>}</button>)}</fieldset>}
           <div className="product-purchase">
             <div className="product-quantity-control"><button type="button" aria-label="Decrease pack quantity" disabled={selectedQuantity <= minimum} onClick={() => setQuantity(value => Math.max(minimum,value-1))}>−</button><input aria-label="Pack quantity" type="number" min={minimum} max={Math.max(minimum,stock)} step="1" value={selectedQuantity} onChange={event => setQuantity(Number(event.target.value) || minimum)} /><button type="button" aria-label="Increase pack quantity" disabled={selectedQuantity >= stock} onClick={() => setQuantity(selectedQuantity+1)}>+</button></div>
-            <button className="store-button product-add" disabled={!purchasable} onClick={() => add(product,variant,selectedQuantity)}><ShoppingBag size={18} /> Add to cart <span>{money(unitPrice(product,variant)*selectedQuantity)}</span></button>
+            <button className="store-button product-add" disabled={!purchasable} onClick={event => add(product,variant,selectedQuantity,true,event.currentTarget)}><ShoppingBag size={18} /> Add to cart <span>{money(unitPrice(product,variant)*selectedQuantity)}</span></button>
             <button className="store-button product-buy-now" disabled={!purchasable} onClick={() => { add(product,variant,selectedQuantity,false); navigate("/checkout") }}>Buy now <ArrowRight size={17} /></button>
           </div>
           <div className="product-help-links"><Link to="/cart">Order through WhatsApp <ArrowRight size={14} /></Link><Link to="/wholesale">Buying for a business? <ArrowRight size={14} /></Link></div>

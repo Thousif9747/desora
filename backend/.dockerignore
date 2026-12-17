@@ -1,5 +1,9 @@
 .env
+.env.*
+**/__pycache__
+*.pyc
+*.sqlite3
 media
 staticfiles
-*.sqlite3
-**/__pycache__
+credentials
+.venv

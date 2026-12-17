@@ -1,0 +1,6 @@
+# Chilli campaign hero
+Generated using the built-in image generation tool.
+Prompt: A wide photorealistic Desora Spices Chilli Powder campaign scene using the approved ivory Quiet Luxury pouch, centered on a stone pedestal with a wooden bowl of ground chilli powder, red chillies and green leaves, warm terracotta background, botanical shadows and golden daylight. No advertising text outside the package. Inspired by the full-width product-and-ingredient scene composition on the Sunsu reference website.
+
+## Complete six-spice campaign
+All six campaign PNG files in this folder are generated with the built-in image tool. Prompt set: Match the chilli campaign composition and approved Quiet Luxury packaging for Turmeric Powder, Coriander Powder, Garam Masala, Chicken Kabab Masala and Fish Fry Masala. Use one centered ivory pouch on stone, bowl of ground spice powder, corresponding ingredients, botanical shadows and warm light. Backgrounds: golden ochre, olive green, cinnamon brown, burnt orange and deep teal respectively. Chicken imagery includes cooked drumstick leg pieces; fish imagery includes fish steak and lime. No external promotional text. The website rotates scenes every five seconds, with hover/focus pause and reduced-motion support.

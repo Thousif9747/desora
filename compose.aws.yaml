@@ -1,0 +1,25 @@
+# Use together with compose.yaml from the repository root.
+# Select an EC2 size only after checking your account's available credits.
+services:
+  web:
+    build:
+      args:
+        VITE_STOREFRONT_MODE: live
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN to your public hostname}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL for certificate notices}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/aws/Caddyfile:/etc/caddy/Caddyfile:ro
+      - desora_caddy_data:/data
+      - desora_caddy_config:/config
+    depends_on:
+      - web
+volumes:
+  desora_caddy_data:
+  desora_caddy_config:

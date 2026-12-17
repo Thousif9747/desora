@@ -3,6 +3,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+ARG VITE_STOREFRONT_MODE=live
+ENV VITE_STOREFRONT_MODE=$VITE_STOREFRONT_MODE
 RUN npm run build
 
 FROM nginx:alpine

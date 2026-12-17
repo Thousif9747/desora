@@ -1,3 +1,4 @@
+import OurStory from './OurStory'
 import Recipes from './Recipes'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -94,6 +95,7 @@ export function ContentPage({ page }) {
     get('/catalog/recipes/').then(result => { if (active && result.ok) setPublished(extractList(result.data)) }).catch(() => {})
     return () => { active = false }
   }, [page])
+  if (page === 'story') return <OurStory />
   if (page === 'recipes') return <Recipes recipes={published.length ? published : recipes.map(([title, instructions]) => ({title, instructions}))} />
   const heading = { story:'Our Story', recipes:'Recipes', contact:'Contact', terms:'Terms of Service' }[page]
   return <section className="store-section narrow"><h1>{heading}</h1>

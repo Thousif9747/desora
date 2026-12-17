@@ -1,0 +1,39 @@
+.origin-page { overflow:hidden; }
+.origin-intro { display:grid; grid-template-columns:1.15fr .85fr; align-items:center; gap:60px; padding-block:70px; }
+.desora-store .origin-copy h1 { font-size:clamp(2.8rem,5.5vw,5.2rem); line-height:1.07; }
+.origin-copy em,.origin-invitation em { color:#9a6b32; font-weight:400; }
+.origin-lead { max-width:430px; font-size:1.1rem; line-height:1.8; color:#706451; margin:24px 0; }
+.origin-keepsake { position:relative; padding:28px; border:1px solid #c7af79; border-radius:120px 120px 16px 16px; background:linear-gradient(135deg,#f5edd8,#e7dcc0); color:#22472a; box-shadow:14px 18px 0 #edf0e4; text-align:center; transform:rotate(3deg); }
+.origin-keepsake::after { content:""; position:absolute; inset:10px; border:1px solid #c7af7966; border-radius:inherit; pointer-events:none; }
+.origin-stamp { display:flex; justify-content:center; align-items:center; gap:6px; font-size:.65rem; letter-spacing:.14em; margin-top:25px; }
+.origin-year { font:italic 120px/.9 Georgia,serif; letter-spacing:-.09em; padding:25px 0; }
+.origin-year span { display:block; color:#a37a3b; }
+.origin-keepsake-bottom { display:flex; justify-content:center; align-items:center; gap:12px; text-align:left; font-size:.85rem; line-height:1.5; padding:15px 0; }
+.origin-founder { background:#edf0e6; border-block:1px solid #dfe5d5; }
+.origin-founder-inner { display:grid; grid-template-columns:190px 1fr; align-items:center; gap:50px; padding-block:45px; max-width:1000px; }
+.origin-monogram { display:grid; place-content:center; width:170px; height:170px; border-radius:50%; border:1px solid #b9c5ab; color:#315539; font:italic 62px Georgia,serif; text-align:center; }
+.origin-monogram span { font:10px Arial,sans-serif; letter-spacing:.2em; margin-top:12px; }
+.origin-founder p:not(.home-eyebrow),.origin-chapter p,.origin-values p { color:#6d6657; line-height:1.85; }
+.origin-chapters { padding-block:55px 20px; }
+.origin-chapter-count { font:italic 24px Georgia,serif; color:#9a7948; }
+.origin-tabs { display:flex; gap:12px; margin:24px 0; }
+.origin-tabs button { flex:1; display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:2px solid #dfd6c4; padding:16px 0; font-size:.85rem; color:#6f6b5b; text-align:left; }
+.origin-tabs button[aria-pressed=true] { color:#174510; border-color:#174510; font-weight:700; }
+.origin-chapter { display:flex; align-items:flex-start; gap:28px; min-height:220px; padding:30px; background:#f6f0e3; border-radius:16px; }
+.origin-chapter > svg { flex:none; color:#8d713e; }
+.origin-chapter h3 { font:28px/1.25 Georgia,serif; color:#173d22; margin-bottom:15px; }
+.origin-chapter p { max-width:750px; margin:0; }
+.origin-values { display:grid; grid-template-columns:repeat(3,1fr); gap:25px; padding-bottom:55px; }
+.origin-values article { padding:20px 0; border-top:1px solid #dfd6c4; }
+.origin-values svg { color:#8d713e; margin-bottom:12px; }
+.origin-values h3 { font:22px Georgia,serif; color:#173d22; margin-bottom:12px; }
+.origin-invitation { background:#173b28; text-align:center; color:#e4e8d9; }
+.origin-invitation .store-section { padding-block:50px; }
+.origin-invitation .home-eyebrow { color:#dfc58c; }
+.desora-store .origin-invitation h2 { color:#fff5dc; font-size:clamp(2.1rem,4vw,3.8rem); }
+.origin-invitation em { color:#e1bc72; }
+.origin-invitation p:not(.home-eyebrow) { max-width:510px; line-height:1.8; margin:20px auto; }
+.origin-invitation .store-section > div { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; }
+.origin-invitation .store-button { background:#e8c984; color:#173b28; border-color:#e8c984; }
+.origin-invitation .store-button.outline { background:transparent; color:#fff5dc; border-color:#c0cbb066; }
+@media(max-width:720px) { .origin-intro { gap:35px; grid-template-columns:1fr; padding-block:38px; } .origin-keepsake { max-width:300px; width:90%; margin:0 auto 15px; } .origin-year { font-size:95px; } .origin-founder-inner { grid-template-columns:1fr; gap:24px; } .origin-monogram { width:110px; height:110px; font-size:40px; } .origin-tabs { gap:10px; } .origin-tabs button { font-size:.73rem; } .origin-tabs svg { display:none; } .origin-chapter { padding:22px; gap:15px; min-height:300px; } .origin-chapter > svg { width:26px; } .origin-chapter h3 { font-size:24px; } .origin-values { grid-template-columns:1fr; gap:0; } }

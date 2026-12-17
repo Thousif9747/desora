@@ -4,9 +4,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, ChefHat, CookingPot, Flame, Leaf, Utensils } from 'lucide-react'
 
 const pairings = {
-  'Turmeric Rice': { spice:'Turmeric Powder', slug:'turmeric-powder', color:'#ae7b13', wash:'#f8edc9', position:'50% 0%', note:'Golden comfort for your table', icon:Leaf },
-  'Garam Masala Chickpeas': { spice:'Garam Masala', slug:'garam-masala', color:'#8b4d28', wash:'#f1e3d2', position:'8.06% 100%', note:'Warm spices, familiar favourites', icon:CookingPot },
-  'Pan-Fried Masala Fish': { spice:'Fish Fry Masala Powder', slug:'fish-fry-masala-powder', color:'#2a7780', wash:'#e4eeea', position:'91.94% 100%', note:'A little coastal inspiration', icon:Flame },
+  'Turmeric Rice': { spice:'Turmeric Powder', slug:'turmeric-powder', color:'#ae7b13', wash:'#f8edc9', position:'47.15% 0%', note:'Golden comfort for your table', icon:Leaf },
+  'Garam Masala Chickpeas': { spice:'Garam Masala', slug:'garam-masala', color:'#8b4d28', wash:'#f1e3d2', position:'5.97% 100%', note:'Warm spices, familiar favourites', icon:CookingPot },
+  'Pan-Fried Masala Fish': { spice:'Fish Fry Masala', slug:'fish-fry-masala-powder', color:'#2a7780', wash:'#e4eeea', position:'88.33% 100%', note:'A little coastal inspiration', icon:Flame },
 }
 
 export default function Recipes({ recipes }) {
