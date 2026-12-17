@@ -1,3 +1,10 @@
+// Vercel matches slash-free paths. The bridge restores Django's trailing slash.
+function apiFetch(path, options) {
+  const url = import.meta.env.VITE_STOREFRONT_MODE === 'static'
+    ? path.replace(/\/(?=\?|$)/, '') : path
+  return fetch(url, options)
+}
+
 function getToken() {
   return localStorage.getItem('access_token')
 }
@@ -8,12 +15,12 @@ async function request(endpoint, options = {}) {
   const headers = isFormData ? { ...options.headers } : { 'Content-Type': 'application/json', ...options.headers }
   if (token) headers['Authorization'] = `Bearer ${token}`
 
-  const res = await fetch(endpoint, { ...options, headers })
+  const res = await apiFetch(endpoint, { ...options, headers })
 
   if (res.status === 401 && token && !options._retry && endpoint !== '/api/auth/login/') {
     const refresh = localStorage.getItem('refresh_token')
     if (refresh) {
-      const r = await fetch('/api/auth/refresh/', {
+      const r = await apiFetch('/api/auth/refresh/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh }),
@@ -75,7 +82,7 @@ export function del(endpoint) {
 export async function downloadFile(endpoint, defaultName = 'download.pdf') {
   try {
     const token = localStorage.getItem('access_token')
-    const res = await fetch(`/api${endpoint}`, {
+    const res = await apiFetch(`/api${endpoint}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
 
@@ -83,7 +90,7 @@ export async function downloadFile(endpoint, defaultName = 'download.pdf') {
       // Try token refresh
       const refresh = localStorage.getItem('refresh_token')
       if (refresh) {
-        const r = await fetch(`/api/auth/refresh/`, {
+        const r = await apiFetch('/api/auth/refresh/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refresh }),

@@ -9,6 +9,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import Badge from '../../components/ui/Badge'
 import Modal from '../../components/ui/Modal'
 import { AdminPageHeader } from '../../components/admin/AdminSurface'
+import WhatsAppRequests from './WhatsAppRequests'
 import { formatDate, formatPrice, getStatusColor } from '../../utils/formatters'
 
 const statuses = ['PENDING', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED']
@@ -651,6 +652,7 @@ export default function OrdersManagement() {
   return (
     <div>
       <AdminPageHeader eyebrow="Order management" title="Orders" description="View, filter, and manage all customer orders from one place." />
+      <WhatsAppRequests />
 
       {/* Filters */}
       <Card className="p-4 mb-6 bg-white/90 border-beige-200">
